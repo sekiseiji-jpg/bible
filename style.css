@@ -13,7 +13,7 @@
   --accent-soft: #f0e3d6;
   --accent-text: #ffffff;
   --mark: #ffe9a8;
-  --header-h: 56px;
+  --header-min: 56px;        /* ヘッダーの最小の高さ。実際の高さは中身で決まる */
   --sidebar-w: 268px;
   --verse-size: 18px;
   --radius: 12px;
@@ -81,6 +81,8 @@ html, body { height: 100%; }
 
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
@@ -94,7 +96,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 
 /* ---------- ヘッダー ---------- */
 .app-header {
-  height: calc(var(--header-h) + env(safe-area-inset-top));
+  /* 高さを固定しない。狭い画面で折り返したとき、はみ出した段が
+     画面の外に追い出されて見えなくなるため（1段目が消える） */
+  flex: 0 0 auto;
+  min-height: calc(var(--header-min) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 12px 0;
   display: flex;
   align-items: center;
@@ -234,7 +239,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 /* ---------- レイアウト ---------- */
 .layout {
   display: flex;
-  height: calc(100% - var(--header-h) - env(safe-area-inset-top));
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;   /* 狭い画面のサイドバーの基準 */
 }
 
 .sidebar {
@@ -1251,9 +1258,8 @@ html[data-theme="dark"] .heat.l4 { background: #c99a68; }
 @media (max-width: 720px) {
   .only-narrow { display: grid; }
   .sidebar {
-    position: fixed;
-    top: calc(var(--header-h) + env(safe-area-inset-top));
-    bottom: 0; left: 0;
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
     z-index: 30;
     transform: translateX(-100%);
     transition: transform .22s ease;
@@ -1270,10 +1276,8 @@ html[data-theme="dark"] .heat.l4 { background: #c99a68; }
 /* 訳の切替が収まらなくなるので、ヘッダーを 2 段にする
    1段目: ☰ ・ 検索 ・ 設定   2段目: 訳の切替 ・ 対訳 */
 @media (max-width: 620px) {
-  :root { --header-h: 92px; }
   .app-header {
     flex-wrap: wrap;
-    align-content: center;
     row-gap: 7px;
     padding-bottom: 8px;
   }

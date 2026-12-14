@@ -5,13 +5,13 @@
  *
  * 新しい版は勝手に差し替えず、ページから skip-waiting を受け取ってから入れ替える。
  */
-var SHELL = 'bible-shell-v17';
+var SHELL = 'bible-shell-v18';
 var TEXT = 'bible-text-v2';
 
 var PRECACHE = [
   './',
   'index.html',
-  'style.css?v=34',
+  'style.css?v=35',
   'app.js?v=33',
   'data/meta.js?v=13',
   'data/pages.js?v=1',
@@ -44,7 +44,10 @@ self.addEventListener('activate', function (e) {
     caches.keys()
       .then(function (keys) {
         return Promise.all(keys.map(function (k) {
-          return (k === SHELL || k === TEXT) ? null : caches.delete(k);
+          // 消すのは自分の古い版だけにする。キャッシュはドメイン全体で共有なので、
+          // 名前で絞らないと同じドメインに置いた別のアプリまで消してしまう
+          if (!k.startsWith('bible-') || k === SHELL || k === TEXT) return null;
+          return caches.delete(k);
         }));
       })
       .then(function () { return self.clients.claim(); })
