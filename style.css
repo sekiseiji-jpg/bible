@@ -92,6 +92,10 @@ body {
 
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+
+/* 案内文はブラウザ任せだと薄すぎる（Chrome は #757575 で 4.6:1）。
+   opacity は Firefox が既定で下げるので、明示して戻す */
+::placeholder { color: var(--text-dim); opacity: 1; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 
 /* ---------- ヘッダー ---------- */
@@ -129,7 +133,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-dim);
+  /* 薄いと本文や訳の切替に埋もれて読めない。絵文字の濃さにも合わせる */
+  color: var(--text);
   font-size: 17px;
   transition: background .15s, color .15s;
 }
@@ -138,8 +143,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 /* 検索ボックス */
 .omni { position: relative; flex: 1 1 auto; max-width: 520px; }
 .omni-icon {
-  position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-  font-size: 13px; opacity: .55; pointer-events: none;
+  /* top:50% + translateY(-50%) だと半端な座標に描かれて輪郭がぼける。
+     上下に張って中央寄せすれば、画素の位置はレイアウトが決める */
+  position: absolute; left: 11px; top: 0; bottom: 0;
+  display: grid; place-items: center;
+  font-size: 13px; opacity: .8; pointer-events: none;
 }
 #omni {
   width: 100%;
@@ -154,9 +162,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 #omni::-webkit-search-cancel-button { display: none; }
 #omni:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
 .omni-clear {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  position: absolute; right: 6px; top: calc(50% - 13px);
   width: 26px; height: 26px; border: 0; border-radius: 50%;
-  background: transparent; color: var(--text-faint); font-size: 12px;
+  display: grid; place-items: center;
+  background: transparent; color: var(--text-dim); font-size: 12px;
 }
 .omni-clear:hover { background: var(--line-soft); color: var(--text); }
 
@@ -1279,6 +1288,9 @@ html[data-theme="dark"] .heat.l4 { background: #c99a68; }
   .app-header {
     flex-wrap: wrap;
     row-gap: 7px;
+    /* 上下そろえて余白を置く。高さを決め打ちしていたころは
+       align-content: center が上の余白を作っていた */
+    padding-top: calc(env(safe-area-inset-top) + 8px);
     padding-bottom: 8px;
   }
   /* 1段目: ☰ ・ ♪ ・ 検索   2段目: 訳の切替 ・ 対訳 ・ 設定 */
