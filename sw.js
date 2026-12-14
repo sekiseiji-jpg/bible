@@ -5,7 +5,7 @@
  *
  * 新しい版は勝手に差し替えず、ページから skip-waiting を受け取ってから入れ替える。
  */
-var SHELL = 'bible-shell-v19';
+var SHELL = 'bible-shell-v20';
 var TEXT = 'bible-text-v2';
 
 var PRECACHE = [
